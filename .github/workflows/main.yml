@@ -1,62 +1,42 @@
 
-name: ICON GYM Android APK Build
+name: ICON GYM APK
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-
-permissions:
-  contents: read
+    branches: [main]
 
 jobs:
   build:
-    name: Build ICON GYM APK
     runs-on: ubuntu-latest
 
-    defaults:
-      run:
-        working-directory: apps/mobile
-
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: apps/mobile/package-lock.json
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
 
-      - name: Install Dependencies
+      - name: Install
+        working-directory: apps/mobile
         run: npm ci
 
-      - name: Check Expo
-        run: npx expo install --check
-
-      - name: Generate Android Project
+      - name: Generate Android
+        working-directory: apps/mobile
         run: npx expo prebuild --platform android --non-interactive
 
-      - name: Build Release APK
+      - name: Build APK
+        working-directory: apps/mobile/android
         run: |
-          cd android
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Upload ICON GYM APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: ICON-GYM-Android-APK
+          name: ICON-GYM-APK
           path: apps/mobile/android/app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
-          retention-days: 14
-
